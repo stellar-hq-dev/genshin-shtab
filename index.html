@@ -1117,21 +1117,34 @@ const ready=(cats,used=[])=>TEAMS.filter(t=>cats.includes(t.cat)).map(t=>solve(t
 
 function pair(){
   let best=null;
-  for(const a of ready(["stellar"]).filter(s=>!s.miss.length))for(const b of ready(["anemo"],a.ids).filter(s=>!s.miss.length))
-    if(!best||a.score+b.score>best[0].score+best[1].score)best=[a,b];
-  return best;
+  const firstPool=ready(["stellar","meta"]).filter(s=>!s.miss.length).slice(0,14);
+  const secondPool=ready(["anemo","meta","auto"]).filter(s=>!s.miss.length&&(s.t.cat==="anemo"||s.ids.some(id=>C[id].el==="anemo"||C[id].el==="pyro"||C[id].el==="electro"))).slice(0,18);
+  for(const a of firstPool)for(const b of secondPool){
+    if(a.ids.some(id=>b.ids.includes(id)))continue;
+    let sc=a.score+b.score;
+    if(a.t.cat==="stellar")sc+=3.5;
+    if(b.t.cat==="anemo"||(b.m[0]&&C[b.m[0].id].el==="anemo"))sc+=3.5;
+    if(b.ids.some(id=>C[id].el==="anemo")&&b.ids.some(id=>C[id].el==="pyro"||C[id].el==="electro"))sc+=2.0;
+    if(!best||sc>best.sc)best={p:[a,b],sc};
+  }
+  return best?best.p:null;
 }
 
 const BOSS=[
- {n:"Chimeric Shellspinner: Immutable Chitin (химерный панцирник)",tag:"слаб к звёздному блеску",tips:["Начинает бой в панцире: у него очень высокое сопротивление стихиям и физике.","Шкала ярости заполняется дважды, после этого босс впадает в ярость. Крио и звёздный блеск набирают её быстрее.","Вращение босса прерывает звёздный блеск, а крио снимает лишнее сопротивление. Поэтому нужны звёздные реакции или много крио.","Бей по слабости, а не по панцирю: пока он закрыт, обычный урон почти не проходит."],why:"Звёздный блеск и крио ломают панцирь, дальше идёт обычный урон.",teams:["anaprem","sandrone","vesna","mizuki","mitya","cyno","wrio","skirk","varka","anasan"]},
- {n:"Guardian Blade of Drifting Snow (страж клинка дрейфующего снега)",tag:"слаб к блеску, пиро, электро и анемо",tips:["Примерно на 80% здоровья и ниже один раз создаёт щит (ледяной саркофаг).","Каждое попадание звёздного блеска снижает прочность щита на 15%.","Сломаешь щит: босс получит около 10% урона и ослабнет. Не сломаешь: он вылечится и контратакует.","Много пиро тоже быстро снимает щит, поэтому подходит отряд Мавуики с плавлением."],why:"Звёздные реакции или большой пиро-урон, чтобы вовремя снять щит.",teams:["sandrone","anaprem","vesna","mizuki","mavover","melt","anasan","cryomc","flins2"]},
- {n:"Battle-Hardened Glacial Wolf (закалённый ледяной волк)",tag:"слаб к пиро и электро",tips:["Примерно через 5 секунд боя вызывает духа предка с крио-защитой. Пока дух жив, босс неуязвим.","Защиту снимают только рассеянные пиро или электро. После этого босс парализован на 12 секунд.","Пиро и анемо повышают отдачу при рассеивании, значит, нужен анемо-персонаж и пиро/электро партнёр.","Бей в окно паралича: туда нужно уложить главный всплеск урона."],why:"Анемо с пиро или электро, чтобы снять защиту духа, и мощное окно после паралича.",teams:["varka","flins2","flins","overload","wand","mavover","melt","mavsuc","mitya","mizuki","arle"]}
+ {n:"Chimeric Shellspinner: Immutable Chitin (химерный панцирник)",tag:"слаб к звёздному блеску и крио",tips:["Начинает бой в панцире: у него очень высокое сопротивление стихиям и физике.","Шкала ярости заполняется дважды, после этого босс впадает в ярость. Крио и звёздный блеск набирают её быстрее.","Вращение босса прерывает звёздный блеск, а крио снимает лишнее сопротивление. Поэтому нужны звёздные реакции или много крио.","Бей по слабости, а не по панцирю: пока он закрыт, обычный урон почти не проходит."],why:"Звёздный блеск и крио ломают панцирь, дальше идёт обычный урон.",teams:["anaprem","sandrone","vesna","mitya","cyno","wrio","skirk","lohen","freeze","wriofrz","anasan","cryomc","odswirl","a_anastasya_0","a_sandrone_0","a_skirk_0","a_mitya_0","a_vesna_0","a_wrio_0"]},
+ {n:"Guardian Blade of Drifting Snow (страж клинка дрейфующего снега)",tag:"слаб к блеску, пиро, электро и анемо",tips:["Примерно на 80% здоровья и ниже один раз создаёт щит (ледяной саркофаг).","Каждое попадание звёздного блеска снижает прочность щита на 15%.","Сломаешь щит: босс получит около 10% урона и ослабнет. Не сломаешь: он вылечится и контратакует.","Много пиро тоже быстро снимает щит, поэтому подходит отряд Мавуики с плавлением или перегрузкой."],why:"Звёздные реакции, много Пиро или Электро, чтобы вовремя снять ледяной саркофаг.",teams:["sandrone","anaprem","vesna","melt","mavover","overload","arleover","lyney","flins2","flins","zibai","nefer","anasan","cryomc","a_mavuika_0","a_arlecchino_0","a_flins_0","a_zibai_0","a_nefer_0"]},
+ {n:"Battle-Hardened Glacial Wolf (закалённый ледяной волк)",tag:"слаб к анемо + пиро/электро",tips:["Примерно через 5 секунд боя вызывает духа предка с крио-защитой. Пока дух жив, босс неуязвим.","Защиту снимают только рассеянные пиро или электро. После этого босс парализован на 12 секунд.","Пиро и анемо повышают отдачу при рассеивании, значит, нужен анемо-персонаж и пиро/электро партнёр.","Бей в окно паралича: туда нужно уложить главный всплеск урона."],why:"Анемо с пиро или электро, чтобы снять защиту духа духом предка, и мощное окно после паралича.",teams:["varka","hx_varka","hx_durin","mizuki","wand","xiao","mavsuc","childe","flins2","flins","overload","mavover","arleover","mitya","arle","a_varka_0","a_chasca_0","a_wanderer_0","a_mizuki_0","a_mavuika_2"]}
 ];
 function onslaught(){
   const used=new Set(),out=[];
-  // сначала босс с самым узким выбором
+  // сначала босс с самым узким выбором (3 -> 1 -> 2)
   [2,0,1].forEach(i=>{
-    const l=BOSS[i].teams.map((id,n)=>{const s=solve(TEAMS.find(t=>t.id===id),[...used]);s.score-=n*0.15+s.m.filter(x=>x.sub).length*0.6;return s}).filter(s=>!s.miss.length).sort((a,b)=>b.score-a.score);
+    const pool=BOSS[i].teams.map(id=>TEAMS.find(t=>t.id===id)).filter(Boolean);
+    let l=pool.map((t,n)=>{const s=solve(t,[...used]);s.score-=n*0.12+s.m.filter(x=>x.sub).length*0.5;return s}).filter(s=>!s.miss.length).sort((a,b)=>b.score-a.score);
+    // Резервный поиск по всем отрядам аккаунта, если профильные шаблоны заняты
+    if(!l.length){
+      l=TEAMS.map(t=>solve(t,[...used])).filter(s=>!s.miss.length).sort((a,b)=>b.score-a.score);
+    }
     if(l[0]){l[0].ids.forEach(id=>used.add(id));out[i]=l[0]}
   });
   return BOSS.map((b,i)=>out[i]);
@@ -1145,7 +1158,7 @@ V.stygian=["Натиск",()=>{
   ${BOSS.map((b,i)=>`<h2>${i+1}. ${b.n}</h2><div class="card"><p><span class="badge">${b.tag}</span></p><ul>${b.tips.map(t=>`<li>${t}</li>`).join("")}</ul><p class="mute">Кого брать: ${b.why}</p></div><p></p><div class="grid">${picks[i]?card(picks[i],"",taken):'<p>Из свободных персонажей отряд не собирается. Отметь больше персонажей или пройди этого босса на сложности, где можно брать их повторно.</p>'}</div>`).join("")}`}];
 V.abyss=["Бездна",()=>{
   const p=pair();
-  const half=(title,cat)=>{const l=ready([cat]).filter(s=>!s.miss.length).slice(0,3);return`<h2>${title}</h2><div class="grid">${l.map(s=>card(s)).join("")||'<p>Готовых отрядов из твоих персонажей нет. Загляни в «Отряды»: там видно, кого не хватает.</p>'}</div>`};
+  const half=(title,cat)=>{const cats=cat==="anemo"?["anemo","auto","meta"]:["stellar","meta","auto"];const l=ready(cats).filter(s=>!s.miss.length&&(cat!=="anemo"||s.t.cat==="anemo"||s.ids.some(id=>C[id].el==="anemo"))).slice(0,6);return`<h2>${title}</h2><div class="grid">${l.map(s=>card(s)).join("")||'<p>Готовых отрядов из твоих персонажей нет. Загляни в «Отряды»: там видно, кого не хватает.</p>'}</div>`};
   return`${note()}<h2>Цикл 16 декабря 2026 — 16 января 2027</h2>
   <div class="card"><h3>Благословение «Glistening Moon» (мерцающая луна)</h3><p>Урон звёздной сверхпроводимости или звёздного рассеивания даёт заряд. 6 зарядов дают удар чистым уроном, не чаще раза в 6 секунд. Обычные сверхпроводимость и рассеивание не считаются.</p></div>
   <div class="scroll"><table><tr><th>Где</th><th>Бонус</th><th>Что брать</th></tr>
@@ -1486,6 +1499,7 @@ h();
 
 </body>
 </html>
+
 
 
 
