@@ -220,32 +220,97 @@ hydromc|Путешественник (гидро)|Hydro Traveler|hydro|5|1|Са�
 dahlia|Далия|Dahlia|hydro|4|1|Щит~noblesse~ВЭ или HP% / HP% / HP%~HP%, ВЭ
 manekin|Манекен|Manekin|anemo|5|1|Мейн-дд~mix~по оружию~крит`;
 
+const TALENTS={
+  anastasya:"Взрыв стихии (Q) = Обычные атаки (NA) > Навык (E) — главный урон идёт от стойки мечника и ульты",
+  sandrone:"Обычные атаки (NA, заряженные Fagio) > Взрыв стихии (Q) > Навык (E)",
+  odette:"Навык (E) >> Взрыв стихии (Q) — основной бафф и урон идут с двойного навыка",
+  mitya:"Навык (E) > Обычные атаки (NA, заряженные маяки) > Взрыв стихии (Q)",
+  vesna:"Навык (E) > Взрыв стихии (Q) > Обычные атаки (NA)",
+  danica:"Навык (E, прочность щита и якорь) > Взрыв стихии (Q)",
+  alyosha:"Взрыв стихии (Q) > Навык (E)",
+  valeriy:"Навык (E, прочность щита) > Взрыв стихии (Q)",
+  vodyanitsa:"Взрыв стихии (Q) = Навык (E)",
+  zibai:"Навык (E) >> Взрыв стихии (Q) — урон в режиме Лунного сдвига зависит от защиты",
+  illuga:"Взрыв стихии (Q) >> Навык (E) — бафф Песни соловья зависит от Q и МС",
+  linnea:"Навык (E) = Взрыв стихии (Q)",
+  columbina:"Взрыв стихии (Q) > Навык (E)",
+  flins:"Навык (E) = Взрыв стихии (Q, спец-взрыв)",
+  ineffa:"Навык (E) > Взрыв стихии (Q)",
+  nefer:"Обычные атаки (NA, заряженные) > Навык (E) > Взрыв стихии (Q)",
+  lauma:"Взрыв стихии (Q) > Навык (E)",
+  aino:"Взрыв стихии (Q) >> Навык (E) — основной гидро-статус и пассивка A4 от МС идут с Q",
+  varka:"Навык (E) = Обычные атаки (NA) > Взрыв стихии (Q)",
+  durin:"Взрыв стихии (Q) > Навык (E)",
+  nicole:"Взрыв стихии (Q) > Навык (E)",
+  prune:"Взрыв стихии (Q) > Навык (E)",
+  lohen:"Обычные атаки (NA) > Взрыв стихии (Q) > Навык (E)",
+  skirk:"Обычные атаки (NA) = Взрыв стихии (Q) > Навык (E)",
+  mavuika:"Взрыв стихии (Q) > Навык (E)",
+  citlali:"Навык (E, щит) > Взрыв стихии (Q)",
+  xilonen:"Навык (E, срез сопротивлений!) >> Взрыв стихии (Q, лечение)",
+  furina:"Взрыв стихии (Q, бафф урона!) > Навык (E, урон питомцев)",
+  escoffier:"Навык (E) > Взрыв стихии (Q)",
+  arlecchino:"Обычные атаки (NA) >> Взрыв стихии (Q) > Навык (E)",
+  neuvillette:"Обычные атаки (NA, заряженная) >> Взрыв стихии (Q) = Навык (E)",
+  bennett:"Взрыв стихии (Q, бафф атаки и хил!) — остальное можно не качать",
+  xiangling:"Взрыв стихии (Q, Огневихрь!) >> Навык (E)",
+  xingqiu:"Взрыв стихии (Q) > Навык (E)",
+  yelan:"Взрыв стихии (Q) > Навык (E)",
+  nahida:"Навык (E, основной урон и метки) > Взрыв стихии (Q)",
+  kazuha:"Уровень персонажа до 90 (урон Рассеивания!) > Навык (E) = Взрыв стихии (Q)",
+  sucrose:"Уровень персонажа до 90 (урон Рассеивания!) — таланты не влияют на раздачу МС",
+  fischl:"Навык (E, Оз) >> Взрыв стихии (Q)",
+  yae:"Навык (E, тотемы) > Взрыв стихии (Q)",
+  chevreuse:"Навык (E, лечение) — бафф 40% АТК и срез резистов не зависят от уровня талантов",
+  iansan:"Взрыв стихии (Q, бафф атаки) > Навык (E)",
+  faruzan:"Взрыв стихии (Q, бафф анемо и срез резистов) >> Навык (E)",
+  gorou:"Навык (E, бафф защиты) >> Взрыв стихии (Q)",
+  zhongli:"Навык (E, прочность щита) >> Взрыв стихии (Q)",
+  shinobu:"Уровень персонажа до 90 (урон Вегетации!) > Навык (E, лечение)",
+  raiden:"Взрыв стихии (Q) > Навык (E) (в Гипербутоне — только уровень 90, таланты не нужны)",
+  hutao:"Обычные атаки (NA) = Навык (E) > Взрыв стихии (Q)",
+  ayaka:"Взрыв стихии (Q) > Обычные атаки (NA) > Навык (E)",
+  clorinde:"Навык (E) > Взрыв стихии (Q)",
+  mualani:"Навык (E) > Взрыв стихии (Q)",
+  kinich:"Навык (E) >> Взрыв стихии (Q)",
+  varesa:"Обычные атаки (NA, удар в падении) > Взрыв стихии (Q) > Навык (E)",
+  chasca:"Навык (E) > Взрыв стихии (Q)",
+  navia:"Навык (E) >> Взрыв стихии (Q) = Обычные атаки (NA)",
+  wrio:"Обычные атаки (NA) >> Навык (E) > Взрыв стихии (Q)",
+  shenhe:"Навык (E) > Взрыв стихии (Q)",
+  xianyun:"Взрыв стихии (Q) > Навык (E)",
+  sara:"Навык (E, бафф атаки) > Взрыв стихии (Q)",
+  yunjin:"Взрыв стихии (Q, бафф обычных атак) >> Навык (E)",
+  cryomc:"Навык (E) = Взрыв стихии (Q)",
+  dendromc:"Взрыв стихии (Q) > Навык (E)",
+  pyromc:"Навык (E) = Взрыв стихии (Q)"
+};
 const C={};
 RAW.trim().split("\n").forEach(l=>{const[id,n,en,el,r,t,b]=l.split("|");C[id]={id,n,en,el,r:+r,t:+t,builds:b.split(";").map(x=>{const[role,set,main,sub]=x.split("~");return{role,set,main,sub}})}});
 
 // Отряды. Слот: кандидаты от лучшего к запасному, "id:набор"
 const TEAMS=[
-["anaprem","stellar","Анастасия, звёздная сверхпроводимость",["anastasya:epochal","yae:disench","odette:furnace cryomc:furnace","danica:mill valeriy alyosha"],"Сначала навыки поддержки, потом взрыв Анастасии и её атаки."],
+["anaprem","stellar","Анастасия, звёздная сверхпроводимость (топ 7.3)",["anastasya:epochal","odette:furnace cryomc:furnace","yae:disench fischl mitya","danica:mill alyosha valeriy"],"Сначала навыки поддержки, потом взрыв Анастасии и её атаки."],
 ["anasan","stellar","Анастасия с двумя звёздными партнёрами",["anastasya:epochal","odette:furnace cryomc:furnace","danica:mill valeriy diona","sucrose yae:disench"],"Даника режет сопротивление крио и электро и ставит щит (эффективность 250% против электро), так что лечение здесь не обязательно."],
-["sandrone","stellar","Сандроне, премиум",["sandrone","yae:disench fischl","odette:furnace anastasya:furnace cryomc:furnace","qiqi alyosha danica:mill diona"],"Одетта держит крио из кармана, Сандроне бьёт на поле."],
+["sandrone","stellar","Сандроне, премиум (KQM 7.3)",["sandrone","odette:furnace anastasya:furnace cryomc:furnace","yae:disench fischl","escoffier qiqi alyosha diona"],"Одетта держит крио из кармана, Сандроне бьёт на поле."],
 ["sandf2p","stellar","Сандроне и три доступных",["sandrone","fischl yae:disench","alyosha","sucrose"],"Один лимитный персонаж, остальные четырёхзвёздочные."],
-["mitya","stellar","Митя на поле",["mitya:gilded","odette:furnace cryomc:furnace anastasya:furnace","yae:disench fischl","valeriy:instructor alyosha danica:mill"],"Одетта тут часто единственный источник крио."],
+["mitya","stellar","Митя, звёздный керри (7.3)",["mitya:gilded","odette:furnace anastasya:furnace","yae:disench sucrose:vv","alyosha danica:mill diona"],"Одетта тут часто единственный источник крио."],
 ["wrio","stellar","Ризли, звёздный",["wrio:disench","odette:furnace cryomc:furnace","yae:disench fischl","alyosha danica:mill diona"],""],
 ["cyno","stellar","Сайно, звёздный",["cyno:disench","odette:furnace","yae:disench","alyosha danica:mill"],"Нужна Одетта или другой активатор."],
 ["cryomc","stellar","Бюджетный отряд с крио-Путешественником",["cryomc:disench","yae:disench fischl beidou","qiqi diona","sucrose alyosha"],"Такой отряд с Яэ, Ци Ци и Сахарозой уже прошёл 12 этаж на все звёзды."],
 ["nofive","stellar","Без лимитных 5★",["cryomc","beidou fischl","diona","alyosha"],"Рабочий вариант, но ждать от него меньше."],
-["vesna","stellar","Весна, звёздное рассеивание",["vesna","odette:scarlet anastasya:furnace","cryomc:furnace odette:furnace sucrose","vodyanitsa faruzan lanyan qiqi"],"Весна на поле рассеивает крио от партнёров."],
+["vesna","stellar","Весна, звёздное рассеивание (7.3)",["vesna:scarlet","odette:furnace anastasya:furnace","vodyanitsa:mill faruzan","cryomc:furnace sucrose"],"Весна на поле рассеивает крио от партнёров."],
 ["odswirl","stellar","Одетта, звёздное рассеивание",["odette:scarlet","sucrose","escoffier cryomc:furnace","kazuha sayu"],"Держи на враге крио, чтобы анемо было что рассеивать."],
 ["xiao","anemo","Сяо на поле",["xiao","faruzan","durin mavuika:scroll","nicole:noblesse bennett xianyun"],"Сяо почти всё время на поле и получает бонус анемо целиком."],
 ["mizuki","anemo","Анемо на поле с пиро или электро",["mizuki vesna:vv","durin mavuika:scroll xiangling","yae:troupe fischl ororon","bennett nicole:noblesse"],"Замена крио на пиро или электро помогает снять крио-защиту волка."],
-["varka","anemo","Варка на поле",["varka","durin mavuika:scroll","nicole:noblesse bennett","faruzan fischl"],"Состав собран по общим правилам, не из гайда."],
+["varka","anemo","Варка, ведьмовской отряд (7.3)",["varka:winds","durin","nicole:celestial bennett","prune venti faruzan"],"Состав собран по общим правилам, не из гайда."],
 ["wand","anemo","Странник или Часка",["wanderer chasca","durin mavuika:scroll ororon","bennett nicole:noblesse","faruzan fischl"],"Состав собран по общим правилам, не из гайда."],
 ["mavsuc","anemo","Пиро с анемо-поддержкой",["mavuika:obsidian arlecchino hutao lyney gaming diluc","xilonen:scroll citlali","bennett","sucrose kazuha"],"Без бонуса анемо, но хорошо справляется с волком и тотемами."],
-["zibai","meta","Цзы Бай, лунная кристаллизация",["zibai","illuga gorou","linnea gorou albedo zhongli:petra","columbina aino xingqiu"],"Нужны гидро и второй персонаж с Лунным знаком."],
+["zibai","meta","Цзы Бай, лунная кристаллизация (7.3)",["zibai:night","illuga gorou","columbina aino","linnea zhongli:petra albedo"],"Нужны гидро и второй персонаж с Лунным знаком."],
 ["skirk","meta","Скирк, заморозка",["skirk:hunter","escoffier","furina","shenhe"],""],
 ["melt","meta","Мавуика, таяние",["mavuika:obsidian","citlali","xilonen:scroll","bennett"],""],
-["flins","meta","Флинс, лунный заряд",["flins","ineffa","columbina:silken aino","sucrose kazuha"],""],
-["nefer","meta","Нефер, лунная бутонизация",["nefer","lauma","columbina aino","nahida:deepwood baizhu"],""],
+["flins","meta","Флинс, лунный заряд (7.3)",["flins:night","ineffa","columbina aino","sucrose kazuha"],""],
+["nefer","meta","Нефер, лунная бутонизация (7.3)",["nefer:night","lauma","columbina aino","nahida:deepwood baizhu"],""],
 ["neuv","meta","Нёвиллет",["neuvillette","furina","kazuha sucrose","zhongli:petra baizhu"],""],
 ["arle","meta","Арлекино",["arlecchino","yelan xingqiu","bennett","zhongli"],""],
 ["hyper","meta","Гипербутон",["alhaitham","nahida:deepwood dendromc","xingqiu yelan","shinobu:paradise raiden:paradise"],""],
@@ -625,7 +690,7 @@ S("beidou",13,x=>x.c>=6?"E (короткий блок), Q":"E (короткий 
 S("shinobu",12,"E (кольцо), Q в гипербутоне не обязателен");
 S("raiden",11,"E в начале ротации, чтобы накладывать электро и копить энергию");
 S("lisa sethos electromc dori",15,"E, затем Q");
-S("odette",20,x=>`E дважды (второе нажатие — особый навык)${x.c>=4?", Q каждую ротацию: с С4 он того стоит":", Q примерно через ротацию"}`);
+S("odette",20,x=>`E дважды (второе нажатие — особый навык Adagio; лучше нажимать ближе к дд, чтобы накопить стаки)${x.c>=4?", Q каждую ротацию: с С4 даёт мощный бафф":", Q по готовности (не трать впустую, если сбивает тайминг)"}`);
 S("anastasya",22,"коротко нажми E (корона ходит за активным персонажем), затем Q «To the New World»");
 S("danica",18,"E (якорь бьёт из кармана), затем Q");
 S("valeriy",16,"E (щит), затем Q");
@@ -634,7 +699,7 @@ S("mitya",15,"нажми E (ядро в устойчивом режиме даё
 S("qiqi",30,x=>x.c>=6?"E, затем Q (с С6 взрыв стоит использовать)":"только E; взрыв в ротацию не входит до С6");
 S("escoffier",30,"E (Q по готовности, он лечит)");
 S("vodyanitsa",32,"E, Q через ротацию");
-S("citlali",33,"E, затем Q и одна обычная атака");
+S("citlali",33,x=>x.c>=2?"E, Q, одна обычная атака (с С2 заливает +250 МС активному герою и режет 40% резиста!)":"E, затем Q и одна обычная атака");
 S("shenhe",34,"Q, затем E (зажми, если дд бьёт редко и сильно)");
 S("rosaria charlotte kaeya chongyun freminet ganyu",25,"E, затем Q");
 S("cryomc",28,"E, обычная, заряженная, Q");
@@ -646,7 +711,7 @@ S("furina",18,x=>x.c>=2?"E, затем Q — с С2 бафф растёт оче
 S("yelan",24,"E, затем Q и одна обычная атака");
 S("xingqiu",24,x=>x.w==="sacrificial_sword"?"E (если навык перезарядился от меча, нажми ещё раз), Q через ротацию":"E, Q и одна обычная атака");
 S("columbina",4,"E, Q по готовности (взрыв даёт росу для лунных реакций)");
-S("aino",23,"E, затем Q");S("mona",35,"Q перед самым выходом дд, затем E");S("candace barbara kokomi ayato childe hydromc nilou",23,"E, затем Q");
+S("aino",23,x=>x.c>=4?"E, сразу Q (с С4 навык заливает 10 энергии)":"E, затем Q (ловим частицы)");S("mona",35,"Q перед самым выходом дд, затем E");S("candace barbara kokomi ayato childe hydromc nilou",23,"E, затем Q");
 S("sigewinne",23,"E, затем Q");
 S("linnea",8,x=>x.c>=2?"E пять раз подряд (усиленный Луми)":"одна обычная атака и E");
 S("illuga",12,"Q, затем E");
@@ -676,7 +741,7 @@ S("wanderer xiao chasca varka sandrone skirk wrio vesna zibai arlecchino lyney g
 const PRE={neuvillette:"Нёвиллет: E (капли)",mavuika:"Мавуика: коротко нажми E (кольца бьют, пока готовятся остальные)"};
 const MAIN={
  sandrone:x=>x.c>=1?"два раза по схеме «заряженная атака → E», затем Q (с С1 луч стреляет дольше)":"три раза по схеме «заряженная атака → E», затем Q",
- anastasya:x=>"зажми E (режим мечника), атакуй обычными атаками, затем взрыв этого режима"+(x.c>=6?". С С6 после навыка прилетает мощный удар раз в ротацию":""),
+ anastasya:x=>"зажми E (режим мечника), оптимальная комбо-связка: 3 обычные → заряженная (N3C) до конца стойки, затем Q"+(x.c>=6?". С С6 после навыка прилетает мощный удар раз в ротацию":""),
  skirk:x=>x.c>=2?"E, 2 обычные, Q, затем 5 обычных с рывком → 5 обычных и заряженная → 5 обычных с рывком → 5 обычных":"E, 5 обычных с рывком, 2 обычные и Q, затем 5 обычных с рывком и ещё 5 с заряженной",
  mavuika:x=>x.has("citlali","rosaria")?"Q, затем: 3 круга заряженной и финиш → рывок → ещё раз (сильнее всего в таянии)":x.has("xingqiu","yelan","furina","columbina")?"Q, затем: 2 круга заряженной → рывок, 4 раза, и заряженная в конце (пар)":"Q, затем заряженная атака до конца состояния",
  mitya:"зажми E (перегруженное ядро), трать маяки особой заряженной, нажми Q и снова трать маяки",
@@ -726,7 +791,7 @@ const ORDER=["yae odette qiqi|sandrone","yae odette escoffier|sandrone","yae ode
 "yae odette qiqi|cryomc","yae odette sucrose|cryomc","yae odette nicole|wrio","yae odette xilonen|wrio","yae odette qiqi|cyno","yae odette alyosha|cyno",
 "columbina linnea illuga|zibai","columbina illuga aino|zibai","illuga linnea aino|zibai","ineffa columbina aino|flins","lauma columbina aino|nefer","columbina linnea gorou|zibai","columbina illuga zhongli|zibai","ineffa columbina sucrose|flins","furina escoffier vodyanitsa|skirk",
 "xilonen bennett citlali|mavuika","bennett sucrose citlali|mavuika","bennett kazuha citlali|mavuika","durin prune nicole|varka","odette cryomc vodyanitsa|vesna",
-"furina xilonen kazuha|neuvillette","odette faruzan cryomc|mizuki","odette sucrose cryomc|mizuki"].map(x=>{const[s,m]=x.split("|");return{m,s:s.split(" ")}});
+"furina xilonen kazuha|neuvillette","odette faruzan cryomc|mizuki","odette sucrose cryomc|mizuki","odette yae danica|anastasya","odette yae alyosha|anastasya","durin prune nicole|varka","durin venti bennett|varka","lauma columbina nahida|nefer","lauma aino nahida|nefer","odette vodyanitsa faruzan|vesna","odette yae sucrose|mitya"].map(x=>{const[s,m]=x.split("|");return{m,s:s.split(" ")}});
 function rotation(members,weapons){
   const ids=members.map(m=>m.id),has=(...a)=>a.some(i=>ids.includes(i));
   const main=members[0],steps=[];
@@ -800,6 +865,36 @@ const CONS={
  noelle:[[6,1,"главный скачок урона"]],gaming:[[6,.8,"для 4★ очень силён"]],fischl:[[6,.8,"Оз бьёт чаще вместе с отрядом"]],
  yunjin:[[6,.5,"скорость обычных атак"]],diona:[[6,.4,"МС и лечение в поле"]],yelan:[[1,.3,"второй заряд навыка"],[2,.4,"ещё одна стрела"],[6,.6,"режим дд"]]
 };
+Object.assign(CONS,{
+  aino:[[1,0.8,"+80 МС носителю и активному персонажу после Q"],[2,0.5,"дополнительные атаки по площади из кармана"],[4,0.9,"восстанавливает 10 ед. энергии при попадании E (снижает требования к ВЭ)"],[6,0.7,"усиливает урон Лунных реакций и Заряжен/Бутонизации отряда"]],
+  columbina:[[1,0.8,"ускоряет накопление росы и повышает урон Лунных реакций"],[2,1.1,"+МС всему отряду и заметный рост баффа Лунных реакций"],[6,1.5,"сильный крит. урон Лунных реакций всему отряду"]],
+  linnea:[[1,0.7,"усиливает бафф Лунной кристаллизации"],[2,1.1,"открывает усиленную серию 5×E (Луми) и крит. урон отряду"],[6,1.4,"максимальный бафф Гео и Лунной кристаллизации"]],
+  lauma:[[1,0.8,"дополнительные атаки из кармана и стабильный Дендро-статус"],[2,1.1,"значительно усиливает урон Лунной бутонизации отряда"],[6,1.4,"огромный прирост урона ядрам"]],
+  nefer:[[1,0.7,"прирост мастерства стихий и урона заряженных"],[2,1.0,"ускоряет цикл заряженных атак"],[6,1.5,"максимальный урон Лунной бутонизации"]],
+  flins:[[1,0.9,"даёт дополнительный спец-взрыв и энергию (меняет ротацию на 3×Q)"],[2,1.1,"срез Электро сопротивления и доп. урон"],[6,1.4,"бафф урона Лунного заряда всему отряду"]],
+  ineffa:[[1,0.8,"усиливает щит и бафф Лунного заряда"],[2,1.0,"дополнительные атаки из кармана"],[6,1.3,"сильный прирост урона отряда"]],
+  varka:[[1,0.9,"особый навык доступен сразу в начале ротации без разгона"],[2,1.0,"прирост крит. урона и скорости атак"],[6,1.5,"огромный скачок личного урона"]],
+  durin:[[1,0.8,"усиливает командный бафф Дракона"],[2,1.1,"повышает урон всего отряда в ведьмовских и пиро-пачках"],[6,1.4,"срез защиты врагов"]],
+  nicole:[[1,0.6,"дополнительные совместные атаки"],[2,1.1,"усиливает командный бафф атаки и срез сопротивлений"],[6,1.4,"максимальный бафф Проекций тайны"]],
+  prune:[[1,0.6,"облегчает набор энергии на Q"],[6,1.2,"заметный бафф урона всего отряда после реакций"]],
+  lohen:[[1,0.8,"прирост урона и совместных атак"],[2,1.0,"усиление ведьмовского обряда"],[6,1.4,"огромный крит. урон"]],
+  zibai:[[1,0.9,"позволяет сразу сделать E×2 в начале стойки (меняет ротацию)"],[2,1.1,"крит. урон и бафф Лунной кристаллизации"],[6,1.5,"огромный прирост урона в Лунном сдвиге"]],
+  citlali:[[1,0.8,"добавляет плоский урон активному персонажу от своего МС"],[2,1.3,"+125 МС себе и +250 МС активному герою, срез Пиро/Гидро резиста удваивается до 40%!"],[6,1.4,"до 60% бонуса Пиро/Гидро урона отряду"]],
+  xilonen:[[2,1.3,"мощные постоянные баффы по стихиям: Пиро +45% АТК, Гидро +45% HP, Крио +60% КУ, Электро +25 энергии и откат Q, Гео +50% урона"],[6,1.0,"режим на поле и лечение"]],
+  mavuika:[[1,0.7,"продлевает состояние Ночного духа и упрощает набор Боевого духа"],[2,1.4,"+200 базовой АТК и срез 20% защиты врагов из кармана — огромный скачок"],[6,1.5,"максимальный урон и постоянный статус"]],
+  skirk:[[1,0.8,"дополнительные ледяные клинки"],[2,1.2,"+70% АТК после взрыва стихии и расширенная ротация"],[6,1.5,"огромный урон обычных атак и ульты"]],
+  escoffier:[[1,0.9,"+60% крит. урона Крио для всего отряда (при соблюдении стихий)"],[2,0.8,"дополнительный плоский урон"],[6,1.3,"максимальный урон из кармана"]],
+  arlecchino:[[1,1.1,"+100% к множителю Маски Красной Смерти и полная устойчивость к прерыванию"],[2,0.8,"мгновенное созревание меток без ожидания 5 секунд!"],[6,1.4,"огромный урон взрыва стихии"]],
+  mualani:[[1,1.0,"первый укус акулы бьёт намного сильнее"],[2,0.8,"быстрее набирает заряды"],[6,1.4,"все укусы получают бонус С1"]],
+  kinich:[[1,0.9,"+100% крит. урона выстрелам из пушки"],[2,1.1,"срез 30% Дендро сопротивления и огромный первый выстрел"],[6,1.4,"рикошет выстрелов"]],
+  chasca:[[1,0.8,"дополнительные стихийные пули и меньше расход флогистона"],[2,1.2,"урон по площади и полный бонус пассивки даже с двумя стихиями"],[6,1.5,"мгновенная зарядка выстрелов"]],
+  varesa:[[1,0.8,"усиление ударов в падении"],[2,1.0,"энергия и урон спец-взрыва"],[6,1.4,"огромный крит. урон"]],
+  clorinde:[[1,0.9,"дополнительные теневые атаки"],[2,1.0,"устойчивость к прерыванию и больше АТК"],[6,1.4,"+10% КШ, +70% КУ и снижение получаемого урона"]],
+  navia:[[1,0.6,"возвращает энергию и сокращает откат Q"],[2,0.9,"до +36% крит. шанса навыку"],[6,1.4,"до +135% крит. урона навыку"]],
+  iansan:[[2,0.8,"увеличивает бафф силы атаки отряду"],[6,1.2,"продлевает бафф и даёт +25% бонус урона активному персонажу"]],
+  ororon:[[6,0.9,"+30% силы атаки активному персонажу"]],
+  lanyan:[[2,0.8,"щит восстанавливает прочность при обычных атаках активного героя"],[4,0.7,"+60 МС всему отряду после Q"]]
+});
 for(const k in CAUTO)if(!CONS[k])CONS[k]=CAUTO[k];
 const consBonus=id=>cons(id)*0.08+(CONS[id]||[]).reduce((s,[l,w])=>s+(cons(id)>=l?w:0),0);
 
@@ -1003,7 +1098,7 @@ function card(s,extra="",taken={}){
     const al=s.t.slots?alts(s.t,i,s.m.map(y=>y.id)):[];
     return`<div class="mem">${av(x.id)}<div><b>${c.n}</b>${R[x.id]?` <span class="badge">С${cons(x.id)}</span>`:""}${HEX.has(x.id)?` <span class="badge">ведьмовство</span>`:""}${got?`<br><span class="ok">С${got[0]}: ${got[2]}</span>`:""}
     <br><span class="mute">Консты: С${cons(x.id)}${(()=>{const n=(CONS[x.id]||[]).find(k=>k[0]>cons(x.id)&&k[1]>=.5);return n?`, дальше важен С${n[0]}: ${n[2]}`:""})()}</span><br><span class="mute">${K[x.id]||""}</span>${HEX.has(x.id)&&s.m.filter(y=>HEX.has(y.id)).length>=2?`<br><span class="gold">Обряд: ${HEXFX[x.id]}.</span>`:""}${x.sub?`<br><span class="gold">Замена вместо «${C[x.sub].n}»: ${x.role==="onanemo"&&x.id==="venti"?"тоже даёт анемо и стягивает врагов, но почти не стоит на поле, поэтому урона будет меньше":PNAME[x.role]}.</span>`:""}
-    ${weaponBlock(x.id,ws[i])}
+    ${TALENTS[x.id]?`<div class="mute" style="font-size:12px;margin:3px 0"><span class="set">Таланты:</span> ${TALENTS[x.id]}</div>`:""}${weaponBlock(x.id,ws[i])}
     ${(()=>{
       const hasFav=ws.some(w=>w&&w.startsWith("favonius"));
       const sameEl=s.m.filter(y=>C[y.id].el===c.el).length>1;
@@ -1132,13 +1227,13 @@ V.teams=["Отряды",()=>{
 let bid="zibai";
 V.builds=["Сборки",()=>{const c=C[bid],cs=CONS[bid]||[];return`<h2>Сборки персонажей</h2><select id="bsel" aria-label="Персонаж">${[...list].sort((a,b)=>a.n.localeCompare(b.n,"ru")).map(x=>`<option value="${x.id}"${x.id===bid?" selected":""}>${x.n}</option>`).join("")}</select>
   <div class="gear">${av(c.id,72)}<span><b>${c.n}</b><br><span class="mute">${c.en}, ${c.r}★${R[c.id]?", у тебя С"+cons(c.id):""}</span></span></div>
-  <h2>Артефакты</h2><div class="grid">${c.builds.map(b=>`<div class="card"><h3>${b.role}</h3><div class="gear">${setPic(b.set,48)}<span class="set">${sname(b.set)}${["em2","mix"].includes(b.set)?"":", 4 части"}</span></div>${SN[b.set]?`<p class="mute">${SN[b.set][2]}</p>`:""}<p>Часы / кубок / шапка: ${b.main}</p><p>Сабстаты: ${b.sub}</p></div>`).join("")}</div>
+  ${TALENTS[c.id]?`<div class="card" style="margin-top:10px"><h3>Приоритет прокачки талантов</h3><p>${TALENTS[c.id]}</p></div>`:""}<h2>Артефакты</h2><div class="grid">${c.builds.map(b=>`<div class="card"><h3>${b.role}</h3><div class="gear">${setPic(b.set,48)}<span class="set">${sname(b.set)}${["em2","mix"].includes(b.set)?"":", 4 части"}</span></div>${SN[b.set]?`<p class="mute">${SN[b.set][2]}</p>`:""}<p>Часы / кубок / шапка: ${b.main}</p><p>Сабстаты: ${b.sub}</p></div>`).join("")}</div>
   <h2>Оружие по убыванию</h2><div class="card">${WREC[c.id].map((w,i)=>`<div class="gear">${wPic(w,40)}<span><b>${i+1}. ${WPN[w][0]}</b> <span class="mute">${WPN[w][2]}★ ${WPN[w][4]}</span>${W[w]?`<br><span class="ok">есть у тебя, R${W[w].r}</span>`:""}</span></div>`).join("")}<p class="mute">Порядок примерный. Высокое пробуждение 4★ оружия может поднять его выше 5★ на R1.</p></div>
   <h2>Констелляции</h2><div class="card">${cs.length?cs.map(([l,,t])=>`<p class="${cons(c.id)>=l?"ok":""}">${cons(c.id)>=l?"✓ ":""}С${l}: ${t}</p>`).join(""):"<p>Подробных данных по констам этого персонажа в сайте пока нет. Отряды учитывают только общий прирост за каждую.</p>"}</div>
   ${bid==="illuga"?`<p></p><div class="card"><h3>Иллуга и набор артефактов</h3><p>С0–С1: бафф «${sname("silken")}» держится около 8 секунд, поэтому набор лучше отдать союзнику. С2+: удары из кармана держат бафф. До С6 Иллуги Горо С6 может быть лучше.</p></div>`:""}
   <p class="mute">ВЭ — восстановление энергии, МС — мастерство стихий.</p>`}];
 
-let pick=["","","",""];
+let pick=["","","",""];try{const sp=JSON.parse(localStorage.getItem("gsh-lab"));if(Array.isArray(sp)&&sp.length===4)pick=sp.map(x=>C[x]?x:"")}catch(e){}const saveLab=()=>{try{localStorage.setItem("gsh-lab",JSON.stringify(pick))}catch(e){}};
 const ROLE={conduct:["sandrone","odette","cryomc","anastasya","mitya","danica"],swirl:["sandrone","odette","cryomc","anastasya","vesna"],lc:["ineffa","flins","columbina"],lb:["lauma","nefer","columbina"],lcr:["zibai","linnea","columbina"],moon:["zibai","illuga","linnea","columbina","nefer","lauma","flins","ineffa","aino","jahoda"],
  heal:["qiqi","diona","bennett","jean","kokomi","barbara","sayu","mika","charlotte","sigewinne","xianyun","yaoyao","baizhu","shinobu","jahoda","vodyanitsa","linnea","alyosha","dori","noelle","mizuki","escoffier","xilonen"],shield:["zhongli","layla","diona","thoma","kirara","noelle","valeriy","dahlia","lanyan","xinyan","citlali","nicole","danica"]};
 function analyze(){
@@ -1359,9 +1454,9 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
   if(d.tab){tab=d.tab;scrollTo(0,0);try{history.replaceState(null,"","#"+tab)}catch(x){}render()}
   if(d.cat){cat=d.cat;tch="";render()}
   if(d.open){bid=d.open;tab="builds";scrollTo(0,0);render()}
-  if(d.add){const i=pick.indexOf("");if(i>=0){pick[i]=d.add;render();scrollTo(0,0)}}
+  if(d.add){const i=pick.indexOf("");if(i>=0){pick[i]=d.add;saveLab();render();scrollTo(0,0)}}
   if(d.main){mainPick=mainPick===d.main?"":d.main;render()}
-  if(d.a==="empty"){pick=["","","",""];mainPick="";render()}
+  if(d.a==="empty"){pick=["","","",""];mainPick="";saveLab();render()}
   if(d.wt){wt=d.wt;render()}
   if(d.own){const id=d.own;if(R[id])delete R[id];else R[id]={c:0,q:1,s:""};save();redrawCh(id)}
   if(d.cons){const id=d.cons,up=+d.d;if(!R[id]){if(up<0)return;R[id]={c:0,q:1,s:""}}R[id].c=Math.min(6,Math.max(0,R[id].c+up));save();redrawCh(id);document.querySelector(`[data-cons="${id}"][data-d="${d.d}"]`).focus()}
@@ -1378,7 +1473,7 @@ document.addEventListener("change",e=>{const t=e.target,d=t.dataset;
   else if(t.id==="cc"){cmpC=t.value;cmpA="";cmpB="";render()}
   else if(t.id==="ca"){cmpA=t.value;render()}
   else if(t.id==="cb"){cmpB=t.value;render()}
-  else if(d.slot){pick[+d.slot]=t.value;render()}
+  else if(d.slot){pick[+d.slot]=t.value;saveLab();render()}
   else if(t.id==="wo"){wo=t.checked;drawW()}
   else if(d.w){W[d.w][d.k]=+t.value;saveW();redrawW(d.w)}
   else if(d.id){R[d.id][d.k]=d.k==="s"?t.value:+t.value;save();redrawCh(d.id)}
@@ -1391,5 +1486,6 @@ h();
 
 </body>
 </html>
+
 
 
