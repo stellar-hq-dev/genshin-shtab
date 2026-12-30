@@ -826,7 +826,6 @@ const RKEY="gsh-role";let BROLE={};
 try{BROLE=JSON.parse(localStorage.getItem(RKEY))||{}}catch(e){}
 const saveRole=()=>{try{localStorage.setItem(RKEY,JSON.stringify(BROLE))}catch(e){}};
 
-// Генератор альтернативных билдов (ДД / Саб-ДД / Поддержка) для любого персонажа, если в базе у него задан только один стиль игры
 const EL_GOBLET={pyro:"пиро",hydro:"гидро",electro:"электро",cryo:"крио",dendro:"дендро",geo:"гео",anemo:"анемо"};
 const EL_DPS_SET={pyro:"witch",hydro:"nymph",electro:"fury",cryo:"blizz",dendro:"gilded",geo:"husk",anemo:"desert"};
 function allBuildsOf(id){
@@ -840,7 +839,7 @@ function allBuildsOf(id){
     base.push({role:"Мейн-дд (альтернативный билд)",set:dpsSet,main:`${mainStat} или МС / ${EL_GOBLET[c.el]||"стихия"} / крит`,sub:"крит, "+mainStat+", МС, ВЭ",autoGen:"dps"});
   }
   if(!hasSup){
-    const supSet=c.el==="anemo"?"vv":c.el==="dendro"?"deepwood":c.el==="geo"?"petra":c.el==="hydro"||c.el==="cryo"||c.el==="electro"?(["flins","ineffa","nefer","lauma","columbina","zibai","illuga","aino"].includes(id)?"silken":"noblesse"):"noblesse";
+    const supSet=c.el==="anemo"?"vv":c.el==="dendro"?"deepwood":c.el==="geo"?"petra":(["flins","ineffa","nefer","lauma","columbina","zibai","illuga","aino"].includes(id)?"silken":"noblesse");
     base.push({role:"Поддержка / Саб-дд (альтернативный билд)",set:supSet,main:`ВЭ или ${c.el==="geo"?"ЗАЩ%":c.el==="hydro"?"HP%":"АТК%"} / ${EL_GOBLET[c.el]||"стихия"} / крит или ШК`,sub:"ВЭ, крит, МС",autoGen:"sup"});
   }
   return base;
@@ -851,20 +850,32 @@ function activeBuild(id){
   return bs[idx]||bs[0];
 }
 function weaponsForBuild(id,b){
-  const base=[...(WREC[id]||[])];
-  if(!b)return base;
+  const base=(WREC[id]||[]).filter(w=>!!WPN[w]);
+  if(!b||!base.length)return base;
   const isSupMode=/(поддержка|бафф|щит|лекар)/i.test(b.role)||b.autoGen==="sup";
-  const isDpsMode=/(мейн|дд|керри)/i.test(b.role)&&!/^саб/i.test(b.role)||b.autoGen==="dps";
-  const wt=WPN[base[0]]?.[1];
-  const supPool={sword:["favonius_sword","freedom-sworn","xiphos_moonlight","sacrificial_sword","sapwood_blade"],claymore:["favonius_greatsword","flame-forged_insight","makhaira_aquamarine","sacrificial_greatsword","forest_regalia"],polearm:["favonius_lance","engulfing_lightning","kitain_cross_spear","moonpiercer"],catalyst:["thrilling_tales_of_dragon_slayers","favonius_codex","prototype_amber","sacrificial_fragments","a_thousand_floating_dreams"],bow:["elegy_for_the_end","favonius_warbow","sacrificial_bow"]}[wt]||[];
-  const dpsPool={sword:["mistsplitter_reforged","primordial_jade_cutter","haran_geppaku_futsu","the_black_sword","finale_of_the_deep"],claymore:["a_thousand_blazing_suns","beacon_of_the_reed_sea","redhorn_stonethresher","serpent_spine","wolfs_gravestone"],polearm:["staff_of_homa","primordial_jade_winged-spear","staff_of_the_scarlet_sands","deathmatch","the_catch"],catalyst:["tome_of_the_eternal_flow","kaguras_verity","lost_prayer_to_the_sacred_winds","the_widsith","solar_pearl"],bow:["aqua_simulacra","the_first_great_magic","polar_star","skyward_harp","the_stringless"]}[wt]||[];
+  const isDpsMode=(/(мейн|дд|керри)/i.test(b.role)&&!/^саб/i.test(b.role))||b.autoGen==="dps";
+  const wt=WPN[base[0]][1];
+  const supMap={
+    sword:["favonius_sword","freedom-sworn","xiphos_moonlight","sacrificial_sword","sapwood_blade"],
+    claymore:["favonius_greatsword","flame-forged_insight","makhaira_aquamarine","sacrificial_greatsword","forest_regalia"],
+    polearm:["favonius_lance","engulfing_lightning","kitain_cross_spear","moonpiercer"],
+    catalyst:["thrilling_tales_of_dragon_slayers","favonius_codex","prototype_amber","sacrificial_fragments","a_thousand_floating_dreams"],
+    bow:["elegy_for_the_end","favonius_warbow","sacrificial_bow"]
+  };
+  const dpsMap={
+    sword:["mistsplitter_reforged","primordial_jade_cutter","haran_geppaku_futsu","the_black_sword","finale_of_the_deep"],
+    claymore:["a_thousand_blazing_suns","beacon_of_the_reed_sea","redhorn_stonethresher","serpent_spine","wolfs_gravestone"],
+    polearm:["staff_of_homa","primordial_jade_winged-spear","staff_of_the_scarlet_sands","deathmatch","the_catch"],
+    catalyst:["tome_of_the_eternal_flow","kaguras_verity","lost_prayer_to_the_sacred_winds","the_widsith","solar_pearl"],
+    bow:["aqua_simulacra","the_first_great_magic","polar_star","skyward_harp","the_stringless"]
+  };
+  const supPool=(supMap[wt]||[]).filter(w=>!!WPN[w]);
+  const dpsPool=(dpsMap[wt]||[]).filter(w=>!!WPN[w]);
   if(isSupMode){
-    const merged=[...new Set([...base.filter(w=>supPool.includes(w)||WPN[w][4]==="восст. энергии"||WPN[w][4]==="мастерство стихий"),...supPool.filter(w=>WPN[w]),...base])];
-    return merged;
+    return[...new Set([...base.filter(w=>supPool.includes(w)||WPN[w][4]==="восст. энергии"||WPN[w][4]==="мастерство стихий"),...supPool,...base])];
   }
   if(isDpsMode){
-    const merged=[...new Set([...base.filter(w=>dpsPool.includes(w)||["крит. урон","крит. шанс","сила атаки"].includes(WPN[w][4])),...dpsPool.filter(w=>WPN[w]),...base])];
-    return merged;
+    return[...new Set([...base.filter(w=>dpsPool.includes(w)||["крит. урон","крит. шанс","сила атаки"].includes(WPN[w][4])),...dpsPool,...base])];
   }
   return base;
 }
@@ -1226,7 +1237,8 @@ function chInner(c){const o=R[c.id];const opt=(a,v)=>a.map(([k,n])=>`<option val
   const rOpts=allBuildsOf(c.id).map((b,idx)=>[idx,b.role.replace(" (альтернативный билд)","")]);
   return`<button class="pickc" data-own="${c.id}" aria-pressed="${!!o}">${av(c.id,56)}<span>${c.n}<br><span class="mute">${"★".repeat(c.r)}</span></span></button>
   <div class="cons" role="group" aria-label="Констелляции: ${c.n}"><button data-cons="${c.id}" data-d="-1" aria-label="Меньше конст">−</button><b>С${o?.c||0}</b><button data-cons="${c.id}" data-d="1" aria-label="Больше конст">+</button></div>${o?`
-  <select data-id="${c.id}" data-k="q" aria-label="Прокачка">${opt([[1,"Собран средне"],[2,"Собран хорошо"],[0,"Не собран"]],o.q??1)}</select><select data-brole-sel="${c.id}" aria-label="Роль сборки">${opt(rOpts,BROLE[c.id]|0)}</select>
+  <select data-id="${c.id}" data-k="q" aria-label="Прокачка">${opt([[1,"Собран средне"],[2,"Собран хорошо"],[0,"Не собран"]],o.q??1)}</select>
+  <select data-brole-sel="${c.id}" aria-label="Роль сборки">${opt(rOpts,BROLE[c.id]|0)}</select>
   <div class="row nowrap">${o.s?setPic(o.s,28):""}<select data-id="${c.id}" data-k="s" aria-label="Надетый набор">${opt([["","Набор не указан"],...Object.keys(SETS).map(k=>[k,sname(k)])],o.s||"")}</select></div>`:""}`;
 }
 function countC(){$("#cnt").textContent=`Отмечено: ${Object.keys(R).length} из ${list.length}`;const t=$("#code");if(t)t.value=code()}
@@ -1286,8 +1298,8 @@ V.teams=["Отряды",()=>{
 let bid="zibai";
 V.builds=["Сборки",()=>{const c=C[bid],cs=CONS[bid]||[],bs=allBuildsOf(bid),curIdx=BROLE[bid]|0,curB=bs[curIdx]||bs[0],wList=weaponsForBuild(bid,curB);return`<h2>Сборки персонажей</h2><select id="bsel" aria-label="Персонаж">${[...list].sort((a,b)=>a.n.localeCompare(b.n,"ru")).map(x=>`<option value="${x.id}"${x.id===bid?" selected":""}>${x.n}</option>`).join("")}</select>
   <div class="gear">${av(c.id,72)}<span><b>${c.n}</b><br><span class="mute">${c.en}, ${c.r}★${R[c.id]?", у тебя С"+cons(c.id):""}</span></span></div>
-  <div class="card" style="margin-top:10px"><h3>Выбери стиль игры (роль на аккаунте)</h3><p class="mute">Переключение меняет приоритет сетов и оружия для этого персонажа во всех отрядах.</p><div class="row" style="margin-top:6px">${bs.map((b,idx)=>`<button data-brole="${bid}" data-ridx="${idx}" aria-pressed="${idx===curIdx}">${b.role}</button>`).join("")}</div></div>
-  ${TALENTS[c.id]?`<div class="card" style="margin-top:10px"><h3>Приоритет прокачки талантов</h3><p>${TALENTS[c.id]}</p></div>`:""}<h2>Артефакты (${curB.role})</h2><div class="grid">${bs.map((b,idx)=>`<div class="card" style="${idx===curIdx?"border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)":""}"><h3>${b.role}${idx===curIdx?' <span class="badge">активно</span>':""}</h3><div class="gear">${setPic(b.set,48)}<span class="set">${sname(b.set)}${["em2","mix"].includes(b.set)?"":", 4 части"}</span></div>${SN[b.set]?`<p class="mute">${SN[b.set][2]}</p>`:""}<p>Часы / кубок / шапка: ${b.main}</p><p>Сабстаты: ${b.sub}</p><button data-brole="${bid}" data-ridx="${idx}" style="margin-top:6px">${idx===curIdx?"Выбрано":"Выбрать этот билд"}</button></div>`).join("")}</div>
+  <div class="card" style="margin-top:10px"><h3>Стиль игры (роль на аккаунте)</h3><p class="mute">Переключение меняет приоритет сетов и оружия для этого персонажа во всех отрядах.</p><div class="row" style="margin-top:6px">${bs.map((b,idx)=>`<button type="button" data-brole="${bid}" data-ridx="${idx}" aria-pressed="${idx===curIdx}">${b.role}</button>`).join("")}</div></div>
+  ${TALENTS[c.id]?`<div class="card" style="margin-top:10px"><h3>Приоритет прокачки талантов</h3><p>${TALENTS[c.id]}</p></div>`:""}<h2>Артефакты (${curB.role})</h2><div class="grid">${bs.map((b,idx)=>`<div class="card" style="${idx===curIdx?"border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)":""}"><h3>${b.role}${idx===curIdx?' <span class="badge">активно</span>':""}</h3><div class="gear">${setPic(b.set,48)}<span class="set">${sname(b.set)}${["em2","mix"].includes(b.set)?"":", 4 части"}</span></div>${SN[b.set]?`<p class="mute">${SN[b.set][2]}</p>`:""}<p>Часы / кубок / шапка: ${b.main}</p><p>Сабстаты: ${b.sub}</p><button type="button" data-brole="${bid}" data-ridx="${idx}" style="margin-top:6px">${idx===curIdx?"Выбрано":"Выбрать этот билд"}</button></div>`).join("")}</div>
   <h2>Оружие под билд «${curB.role}»</h2><div class="card">${wList.slice(0,8).map((w,i)=>`<div class="gear">${wPic(w,40)}<span><b>${i+1}. ${WPN[w][0]}</b> <span class="mute">${WPN[w][2]}★ ${WPN[w][4]}</span>${W[w]?`<br><span class="ok">есть у тебя, R${W[w].r}</span>`:""}</span></div>`).join("")}<p class="mute">Список автоматически перестраивается при переключении между ДД и Поддержкой. Высокое пробуждение 4★ оружия поднимает его выше 5★ на R1.</p></div>
   <h2>Констелляции</h2><div class="card">${cs.length?cs.map(([l,,t])=>`<p class="${cons(c.id)>=l?"ok":""}">${cons(c.id)>=l?"✓ ":""}С${l}: ${t}</p>`).join(""):"<p>Подробных данных по констам этого персонажа в сайте пока нет. Отряды учитывают только общий прирост за каждую.</p>"}</div>
   ${bid==="illuga"?`<p></p><div class="card"><h3>Иллуга и набор артефактов</h3><p>С0–С1: бафф «${sname("silken")}» держится около 8 секунд, поэтому набор лучше отдать союзнику. С2+: удары из кармана держат бафф. До С6 Иллуги Горо С6 может быть лучше.</p></div>`:""}
@@ -1517,9 +1529,10 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
   if(d.add){const i=pick.indexOf("");if(i>=0){pick[i]=d.add;saveLab();render();scrollTo(0,0)}}
   if(d.main){mainPick=mainPick===d.main?"":d.main;render()}
   if(d.a==="empty"){pick=["","","",""];mainPick="";saveLab();render()}
-  if(d.wt){wt=d.wt;render()}if(d.brole){BROLE[d.brole]=+d.ridx;saveRole();render()}
+  if(d.wt){wt=d.wt;render()}
+  if(d.brole){BROLE[d.brole]=+d.ridx;saveRole();render()}
   if(d.own){const id=d.own;if(R[id])delete R[id];else R[id]={c:0,q:1,s:""};save();redrawCh(id)}
-  if(d.cons){const id=d.cons,up=+d.d;if(!R[id]){if(up<0)return;R[id]={c:0,q:1,s:""}}R[id].c=Math.min(6,Math.max(0,R[id].c+up));save();redrawCh(id);document.querySelector(`[data-cons="${id}"][data-d="${d.d}"]`).focus()}
+  if(d.cons){const id=d.cons,up=+d.d;if(!R[id]){if(up<0)return;R[id]={c:0,q:1,s:""}}R[id].c=Math.min(6,Math.max(0,R[id].c+up));save();redrawCh(id);document.querySelector(`[data-cons="${id}"][data-d="${d.d}"]`)?.focus()}
   if(d.wown){const k=d.wown;if(W[k])delete W[k];else W[k]={r:1,n:1};saveW();redrawW(k)}
   if(d.a==="copy"){const t=$("#code");t.value=code();const f=()=>{t.select();$("#msg").textContent="Выделено, скопируй вручную."};try{navigator.clipboard.writeText(t.value).then(()=>$("#msg").textContent="Скопировано.",f)}catch(x){f()}}
   if(d.a==="load"){try{const o=JSON.parse($("#code").value),n={};for(const[k,v]of Object.entries(o.chars||o))if(C[k])n[k]={c:Math.min(6,Math.max(0,v.c|0)),q:[0,1,2].includes(v.q)?v.q:1,s:SETS[v.s]?v.s:""};R=n;if(o.weapons){W=cleanW(o.weapons);saveW()}save();render()}catch(x){$("#msg").textContent="Код не читается. Вставь его целиком."}}
@@ -1533,7 +1546,8 @@ document.addEventListener("change",e=>{const t=e.target,d=t.dataset;
   else if(t.id==="cc"){cmpC=t.value;cmpA="";cmpB="";render()}
   else if(t.id==="ca"){cmpA=t.value;render()}
   else if(t.id==="cb"){cmpB=t.value;render()}
-  else if(d.slot){pick[+d.slot]=t.value;saveLab();render()}else if(d.broleSel){BROLE[d.broleSel]=+t.value;saveRole();redrawCh(d.broleSel)}
+  else if(d.slot){pick[+d.slot]=t.value;saveLab();render()}
+  else if(d.broleSel){BROLE[d.broleSel]=+t.value;saveRole();redrawCh(d.broleSel)}
   else if(t.id==="wo"){wo=t.checked;drawW()}
   else if(d.w){W[d.w][d.k]=+t.value;saveW();redrawW(d.w)}
   else if(d.id){R[d.id][d.k]=d.k==="s"?t.value:+t.value;save();redrawCh(d.id)}
@@ -1546,6 +1560,7 @@ h();
 
 </body>
 </html>
+
 
 
 
