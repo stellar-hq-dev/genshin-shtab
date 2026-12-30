@@ -772,10 +772,10 @@ function variants(id,w){
 }
 function weaponBlock(id,w){
   const top=WREC[id][0];
-  if(!hasW()){const f=WREC[id].find(x=>WPN[x][2]<5);return`<div class="gear">${wPic(top)}<span><b>${WPN[top][0]}</b>${f&&f!==top?`<br><span class="mute">доступнее: ${WPN[f][0]}</span>`:""}</span></div>${variants(id,null)}`}
+  if(!hasW()){const f=WREC[id].find(x=>WPN[x][2]<5);return`<div class="gear">${wPic(top)}<span><span class="mute">Оружие: </span><b>${WPN[top][0]}</b>${f&&f!==top?`<br><span class="mute">доступнее: ${WPN[f][0]}</span>`:""}</span></div>${variants(id,null)}`}
   if(!w)return`<div class="gear">${wPic(top)}<span class="warn">Подходящего свободного оружия у тебя не отмечено. Ориентир: ${WPN[top][0]}.</span></div>${variants(id,null)}`;
   const r=W[w].r,i=WREC[id].indexOf(w);
-  return`<div class="gear">${wPic(w)}<span><b>${WPN[w][0]}</b> R${r}<br><span class="mute">${w===top?"лучшее для этого персонажа":i<0?"аналог: этого оружия нет в списке, но оно того же типа"+(topStats(id).has(WPN[w][4])?" и с той же характеристикой, что у лучших":""):"№"+(i+1)+" в списке, лучшее из свободного у тебя"}${WPN[w][4]?", даёт "+WPN[w][4]:""}</span>${w!==top&&!W[top]?`<br><span class="mute">лучше было бы: ${WPN[top][0]}</span>`:""}</span></div>
+  return`<div class="gear">${wPic(w)}<span><span class="mute">Оружие: </span><b>${WPN[w][0]}</b> R${r}<br><span class="mute">${w===top?"лучшее для этого персонажа":i<0?"аналог: этого оружия нет в списке, но оно того же типа"+(topStats(id).has(WPN[w][4])?" и с той же характеристикой, что у лучших":""):"№"+(i+1)+" в списке, лучшее из свободного у тебя"}${WPN[w][4]?", даёт "+WPN[w][4]:""}</span>${w!==top&&!W[top]?`<br><span class="mute">лучше было бы: ${WPN[top][0]}</span>`:""}</span></div>
   <details class="pas"><summary>Что даёт на R${r}</summary><p class="mute">${wText(w,r)}</p></details>${variants(id,w)}`;
 }
 const list=Object.values(C),has=()=>Object.keys(R).length>0,own=id=>!has()||!!R[id],cons=id=>R[id]?.c||0;
@@ -852,9 +852,9 @@ function card(s,extra="",taken={}){
     if(x.id==="mitya"&&cons("mitya")>=1)tip="С С1 восстановление энергии почти не нужно, бери крит и МС.";
     const al=s.t.slots?alts(s.t,i,s.m.map(y=>y.id)):[];
     return`<div class="mem">${av(x.id)}<div><b>${c.n}</b>${R[x.id]?` <span class="badge">С${cons(x.id)}</span>`:""}${got?`<br><span class="ok">С${got[0]}: ${got[2]}</span>`:""}
-    <br><span class="mute">${K[x.id]||""}</span>${x.sub?`<br><span class="gold">Замена вместо «${C[x.sub].n}»: ${x.role==="onanemo"&&x.id==="venti"?"тоже даёт анемо и стягивает врагов, но почти не стоит на поле, поэтому урона будет меньше":PNAME[x.role]}.</span>`:""}
+    <br><span class="mute">Консты: С${cons(x.id)}${(()=>{const n=(CONS[x.id]||[]).find(k=>k[0]>cons(x.id)&&k[1]>=.5);return n?`, дальше важен С${n[0]}: ${n[2]}`:""})()}</span><br><span class="mute">${K[x.id]||""}</span>${x.sub?`<br><span class="gold">Замена вместо «${C[x.sub].n}»: ${x.role==="onanemo"&&x.id==="venti"?"тоже даёт анемо и стягивает врагов, но почти не стоит на поле, поэтому урона будет меньше":PNAME[x.role]}.</span>`:""}
     ${weaponBlock(x.id,ws[i])}
-    <div class="gear">${setPic(x.set)}<span><span class="set">${sname(x.set)}</span><br><span class="mute">${b.main} · ${b.sub}</span>${SW[x.set]?`<br><span class="mute">Зачем: ${SW[x.set]}.</span>`:""}</span></div>${x.why?`<span class="gold">${x.why}</span><br>`:""}${tip?`<span class="gold">${tip}</span><br>`:""}${cur&&cur!==x.set?`<span class="warn">Сейчас надет: ${sname(cur)}</span><br>`:""}${q===0?`<span class="warn">Отмечен как несобранный, прокачай перед боем.</span>`:""}${al.length?`<details class="pas"><summary>Кем заменить</summary>${al.map(id=>`<div class="gear">${av(id,32)}<span><b>${C[id].n}</b><br><span class="mute">${K[id]||""}</span></span></div>`).join("")}</details>`:""}</div></div>`}).join("")}${rotation(s.m,ws)}</article>`;
+    <div class="gear">${setPic(x.set)}<span><span class="mute">Артефакты: </span><span class="set">${sname(x.set)}</span><br><span class="mute">${b.main} · ${b.sub}</span>${SW[x.set]?`<br><span class="mute">Зачем: ${SW[x.set]}.</span>`:""}</span></div>${x.why?`<span class="gold">${x.why}</span><br>`:""}${tip?`<span class="gold">${tip}</span><br>`:""}${cur&&cur!==x.set?`<span class="warn">Сейчас надет: ${sname(cur)}</span><br>`:""}${q===0?`<span class="warn">Отмечен как несобранный, прокачай перед боем.</span>`:""}${al.length?`<details class="pas"><summary>Кем заменить</summary>${al.map(id=>`<div class="gear">${av(id,32)}<span><b>${C[id].n}</b><br><span class="mute">${K[id]||""}</span></span></div>`).join("")}</details>`:""}</div></div>`}).join("")}${rotation(s.m,ws)}</article>`;
 }
 const note=()=>(has()?"":`<p class="gold">Ты ещё не отметил своих персонажей, поэтому подборки показаны так, будто есть все. Открой «Мои персонажи».</p>`)+(hasW()?"":`<p class="gold">Отметь своё оружие во вкладке «Моё оружие», и в отрядах появится лучшее из того, что у тебя есть.</p>`);
 const ready=(cats,used=[])=>TEAMS.filter(t=>cats.includes(t.cat)).map(t=>solve(t,used)).sort((a,b)=>a.miss.length-b.miss.length||b.score-a.score);
@@ -1089,7 +1089,7 @@ function zibaiTable(){
   const top=ZIB[0][0];
   return`<div class="scroll"><table><tr><th>#</th><th>Отряд (с Цзы Бай)</th><th>Урон в секунду</th><th>К лучшему</th></tr>${ZIB.map((z,i)=>`<tr><td>${i+1}</td><td><span class="team">${["zibai",...z[1].split(" ")].map(id=>av(id,30)).join("")}</span><span class="mute">${z[1].split(" ").map(id=>C[id].n).join(", ")}</span></td><td>${z[0].toLocaleString("ru")}</td><td>${bar(z[0]/top*100)}${Math.round(z[0]/top*100)}%</td></tr>`).join("")}</table></div>`;
 }
-let cmpA="zibai",cmpB="neflin",zsel=0;
+let cmpC="",cmpA="",cmpB="";
 function dmgLine(t){
   if(t.id==="zibai")return`<p class="mute">Цифры урона для этого отряда есть в симуляциях: лучший вариант около ${ZIB[0][0].toLocaleString("ru")} в секунду, худший из десяти около ${ZIB[9][0].toLocaleString("ru")}. Все десять — в «Сравнении».</p>`;
   if(t.slots&&t.slots[0][0][0]==="anastasya")return`<p class="mute">Урон Анастасии растёт с пробуждениями (HoYoLAB, патч 7.3): по сравнению с С0 суммарный урон на поле С1 +19%, С2 +55%, С4 +71%, С6 +153%. Сейчас у тебя ${R.anastasya?"С"+cons("anastasya")+(aGain(cons("anastasya"))?`, это примерно +${aGain(cons("anastasya"))}%`:""):"С0"}.</p>`;
@@ -1112,20 +1112,36 @@ function verdict(a,b){
   return`<div class="card"><h3>Что лучше для тебя</h3><p><b>${w.name}</b>: ${gap}. Индекс сайта считает твои пробуждения, оружие и наборы (это не цифры урона).</p>
   <p class="mute">Почему: ${WHY[w.id]||""}</p><p class="mute">Но «${l.name}» стоит выбрать, если ${WHY[l.id]?WHY[l.id].charAt(0).toLowerCase()+WHY[l.id].slice(1):"у тебя нет персонажей из первого"}</p></div>`;
 }
+const teamsOf=id=>TEAMS.filter(t=>t.slots.some(sl=>sl.some(x=>x[0]===id))).map(t=>solve(t,[])).filter(s=>!s.miss.length&&s.ids.includes(id)).sort((a,b)=>b.score-a.score);
+function memberLine(s){
+  return`<div class="scroll"><table><tr><th>Персонаж</th><th>Консты</th><th>Оружие</th><th>Артефакты</th></tr>${arm(s.m,{}).map((w,i)=>{const x=s.m[i],c=C[x.id],b=c.builds.find(b=>b.set===x.set)||c.builds[0];
+    const top=WREC[x.id][0],ww=w||top;
+    return`<tr><td>${c.n}</td><td>С${cons(x.id)}</td><td>${WPN[ww][0]}${w&&W[w]?" R"+W[w].r:""}</td><td>${sname(x.set)}<br><span class="mute">${b.main}</span></td></tr>`}).join("")}</table></div>`;
+}
 V.cmp=["Сравнение",()=>{
-  const opts=sel=>TEAMS.map(t=>`<option value="${t.id}"${t.id===sel?" selected":""}>${t.name}</option>`).join("");
-  const z=ZIB[zsel],zm=mk4(["zibai",...z[1].split(" ")]);
-  return`${note()}<h2>Какой отряд сильнее и чья ротация лучше</h2>
-  <div class="card"><h3>Цзы Бай с разными поддержками</h3><p class="mute">Источник: GI-Rec, данные KQM, 21 декабря 2026. Цзы Бай C0 с «Harbinger of Dawn» R5 и «Night of the Sky's Unveiling» x4, 5★ поддержка C0 (C1, если свободный), 4★ до С6, без 5★ оружия из молитв. Это симуляция сообщества, а не мой расчёт: рядом ротация и враг в источнике не описаны.</p>${zibaiTable()}
-  <p>Что видно из таблицы: во всех десяти есть хотя бы один из Коломбины, Линнеи и Иллуги, лучший состав держит всех трёх. Иллуга C6 даёт примерно +16% к варианту с Горо C6, а вторые места занимают отряды Коломбина + Линнея с гео-поддержкой (Горо, Альбедо, Тиори, Чжунли). Если Иллуга ниже С6, ориентируйся на эти варианты, а не на первую строку.</p></div>
-  <h3>Ротация выбранного состава</h3><label class="mute" for="zs">Состав</label> <select id="zs">${ZIB.map((x,i)=>`<option value="${i}"${i===zsel?" selected":""}>${i+1}. ${x[1].split(" ").map(id=>C[id].n).join(", ")} — ${x[0].toLocaleString("ru")}</option>`).join("")}</select>
-  <div class="card"><p>${z[2]}</p><div class="team">${zm.map(x=>av(x.id,40)).join("")}</div>${rotation(zm,zm.map(()=>null))}<p class="mute">Ротация подстроена под твои пробуждения. Если Иллуги нет в списке, в таблице он считается С6.</p></div>
-  <h2>Анастасия: что даёт больше всего</h2><div class="card"><div class="scroll"><table><tr><th>Пробуждение</th><th>Урон на поле к С0</th><th>Урон поддержки к С0</th></tr><tr><td>С1</td><td>+19%</td><td>+11%</td></tr><tr><td>С2</td><td>+55%</td><td>+31%</td></tr><tr><td>С4</td><td>+71%</td><td>+40%</td></tr><tr><td>С6</td><td>+153%</td><td>+70%</td></tr></table></div>
-  <p class="mute">HoYoLAB, анализ Анастасии, патч 7.3. Оружие по урону на поле (R5 «King's Squire» = 100%): «${WPN.silverdawn?WPN.silverdawn[0]:"Silverdawn"}» 139%, «Polar Star» 121%, «The First Great Magic» 115%, «Skyward Harp» 109%, «Jade Vista» 106%, «Blackcliff Warbow» 100%. Для урона из кармана лучше всего «Elegy for the End».</p>
-  <p>Тест buffbuff (Тупайо, «Epochal Advent» x4, лёгкая ротация): в основе Алёша С2, Диона и Сукроза оставляют боссу около 40% здоровья. Одетта вместо Дионы: около 30%. Даника вместо Сукрозы: около 30%. Митя вместо Алёши: около 10%. То есть сильнее всего даёт сам дд, потом активатор крио.</p></div>
-  <h2>Сравни любые два отряда</h2><div class="row"><select id="ca" aria-label="Первый отряд">${opts(cmpA)}</select><span class="mute">против</span><select id="cb" aria-label="Второй отряд">${opts(cmpB)}</select></div>
-  <p></p>${verdict(cmpA,cmpB)}<p></p><div class="grid">${sideCard(cmpA)}${cmpB!==cmpA?sideCard(cmpB):""}</div>
-  <p class="mute">Для остальных отрядов открытых цифр урона я не нашёл. Там порядок оценён по гайдам, а не посчитан.</p>`;
+  const chars=[...list].sort((a,b)=>a.n.localeCompare(b.n,"ru"));
+  const head=`${note()}<h2>Какой отряд сильнее и чья ротация лучше</h2><p class="mute">Выбери персонажа, и сайт сравнит все его отряды: у каждого показаны консты, оружие, артефакты и ротация. Учтено то, что отмечено в «Моих персонажах» и «Моём оружии».</p><label class="mute" for="cc">Персонаж</label> <select id="cc"><option value="">выбрать</option>${chars.map(x=>`<option value="${x.id}"${x.id===cmpC?" selected":""}>${x.n}</option>`).join("")}</select>`;
+  if(!cmpC)return head;
+  if(!own(cmpC))return head+`<p class="warn">«${C[cmpC].n}» не отмечен у тебя. Отметь его в «Моих персонажах», и сайт соберёт отряды.</p>`;
+  const all=teamsOf(cmpC),top=all[0]?.score||1;
+  if(!all.length)return head+`<p>Из твоих персонажей отряд с ним не собирается. Отметь больше персонажей.</p>`;
+  const shown=all.slice(0,8);
+  if(!shown.some(s=>s.t.id===cmpA))cmpA=shown[0].t.id;
+  if(!shown.some(s=>s.t.id===cmpB)||cmpB===cmpA)cmpB=(shown[1]||shown[0]).t.id;
+  const idx=s=>Math.max(5,Math.round(100-(top-s.score)/Math.max(1,Math.abs(top))*100));
+  const opts=sel=>shown.map(s=>`<option value="${s.t.id}"${s.t.id===sel?" selected":""}>${s.t.name}</option>`).join("");
+  const sa=shown.find(s=>s.t.id===cmpA),sb=shown.find(s=>s.t.id===cmpB);
+  const zr=ZIB.filter(z=>z[1].split(" ").includes(cmpC)||cmpC==="zibai");
+  const data=(cmpC==="zibai"||zr.length)&&ZIB.length?`<details class="rot"><summary>Цифры урона из симуляций (отряды Цзы Бай)</summary><p class="mute">Источник: GI-Rec, данные KQM, 21.12.2026. Цзы Бай C0 с «Harbinger of Dawn» R5, 5★ поддержка C0, 4★ до С6. Это чужая симуляция, ротация в ней не описана.</p>${zibaiTable()}</details>`:"";
+  const an=cmpC==="anastasya"?`<div class="card"><h3>Анастасия по данным HoYoLAB (7.3)</h3><div class="scroll"><table><tr><th>Пробуждение</th><th>Урон на поле к С0</th><th>Урон поддержки к С0</th></tr><tr><td>С1</td><td>+19%</td><td>+11%</td></tr><tr><td>С2</td><td>+55%</td><td>+31%</td></tr><tr><td>С4</td><td>+71%</td><td>+40%</td></tr><tr><td>С6</td><td>+153%</td><td>+70%</td></tr></table></div><p class="mute">Оружие по урону на поле (R5 «King's Squire» = 100%): Silverdawn 139%, Polar Star 121%, The First Great Magic 115%, Skyward Harp 109%, Jade Vista 106%, Blackcliff Warbow 100%.</p></div>`:"";
+  return`${head}<h3>Все отряды ${C[cmpC].n}</h3><p class="mute">Индекс сайта: 100 у лучшего отряда. Он считает твои консты, оружие и наборы, это не цифры урона.</p>
+  <div class="scroll"><table><tr><th>Отряд</th><th>Индекс</th><th>Состав</th></tr>${shown.map(s=>`<tr><td>${s.t.name}</td><td>${bar(idx(s))}${idx(s)}</td><td><span class="team">${s.m.map(x=>av(x.id,28)).join("")}</span></td></tr>`).join("")}</table></div>
+  ${data}${an}
+  <h2>Сравни два отряда</h2><div class="row"><select id="ca" aria-label="Первый отряд">${opts(cmpA)}</select><span class="mute">против</span><select id="cb" aria-label="Второй отряд">${opts(cmpB)}</select></div><p></p>
+  ${verdict(cmpA,cmpB)}<p></p>
+  <div class="grid">${[sa,sb].map(s=>`<div><h3>${s.t.name}</h3>${memberLine(s)}${card(s)}</div>`).join("")}</div>
+  <h2>Остальные отряды</h2><div class="grid">${shown.filter(s=>s.t.id!==cmpA&&s.t.id!==cmpB).map(s=>`<div>${memberLine(s)}${card(s)}</div>`).join("")}</div>
+  <p class="mute">Открытых цифр урона для большинства отрядов нет. Там порядок оценён по гайдам и твоим консту, оружию и наборам.</p>`;
 }];
 
 // ===== Главная и баффы Ли Юэ =====
@@ -1197,7 +1213,7 @@ document.addEventListener("change",e=>{const t=e.target,d=t.dataset;
   if(t.id==="fel"){fEl=t.value;drawChars()}
   else if(t.id==="bsel"){bid=t.value;render()}
   else if(t.id==="tch"){tch=t.value;if(tch)cat="auto";render()}
-  else if(t.id==="zs"){zsel=+t.value;render()}
+  else if(t.id==="cc"){cmpC=t.value;cmpA="";cmpB="";render()}
   else if(t.id==="ca"){cmpA=t.value;render()}
   else if(t.id==="cb"){cmpB=t.value;render()}
   else if(d.slot){pick[+d.slot]=t.value;render()}
