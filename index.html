@@ -534,6 +534,33 @@ const slotOf=(role,id)=>(POOL[role]||[]).filter(i=>i!==id).map(i=>[i]);
     }
   });
 })();
+
+// ===== Ведьмовство (Hexerei) =====
+// 12 ведьмовских персонажей. С двумя и больше в отряде включается «Тайный обряд» (Hexerei: Secret Rite): персонажи получают усиления таланта и созвездий.
+const HEX=new Set("albedo durin fischl klee lohen mona nicole prune razor sucrose varka venti".split(" "));
+const HEXFX={
+ durin:"срез сопротивления Дракона белого пламени работает и на пиро-реакции, кроме испарения и таяния (−35%)",
+ nicole:"+300% от её АТК к урону «Проекций тайны» всех ведьмовских персонажей",
+ prune:"после реакции ведьмовского персонажа под «Колокольным кличем» её АТК +60% на 5 с",
+ varka:"пока активен навык, обычные атаки сокращают его перезарядку на 1 с",
+ sucrose:"после навыка весь отряд получает прибавку урона (около 6–7% по источникам)",
+ venti:"усиливает «Проекции тайны» от обряда и талант",klee:"усиление таланта и созвездий",fischl:"усиление таланта и созвездий, Оз бьёт сильнее",
+ razor:"усиление таланта и созвездий",albedo:"усиление таланта и созвездий",mona:"усиление таланта и созвездий",lohen:"усиление таланта и созвездий"
+};
+POOL.hex="varka durin nicole prune venti sucrose klee fischl razor lohen mona albedo".split(" ");
+PNAME.hex="ещё один ведьмовской персонаж";
+(function(){
+  const lead="varka durin klee venti razor lohen fischl albedo mona".split(" ");
+  [...HEX].forEach((x,i)=>{
+    const isLead=lead.includes(x);
+    const others=POOL.hex.filter(h=>h!==x);
+    const hexSlot=()=>others.map(h=>[h]);
+    const slots=isLead?[[[x]],hexSlot(),hexSlot(),slotOf("sustain",x)]:[lead.filter(l=>l!==x).map(l=>[l]),[[x]],hexSlot(),slotOf("buff",x)];
+    TEAMS.push({id:`hx_${x}`,cat:"auto",name:`${C[x].n}: ведьмовской отряд`,note:"",slots});
+    SLOTS[`hx_${x}`]=isLead?"- hex hex sustain":"- - hex buff";
+    WHY[`hx_${x}`]=`Ведьмовство: когда в отряде двое и больше ведьмовских персонажей, включается «Тайный обряд» и усиливает их таланты и созвездия. Здесь ${C[x].n} играет с другими ведьмовскими персонажами; последнее место отдано лечению или баффу.`;
+  });
+})();
 </script>
 <script>
 // Ротации. Значение: [очередь, текст] — текст может зависеть от конст (x.c), набора (x.s), оружия (x.w) и отряда (x.has)
@@ -814,6 +841,8 @@ function solve(t,used){
   const full=m.filter(Boolean);
   let score=full.reduce((s,x)=>s+x.v,0);
   if(t.cat==="anemo"&&full[0]&&C[full[0].id].el==="anemo")score+=6;
+  const hexN=full.filter(x=>HEX.has(x.id)).length;
+  if(hexN>=2)score+=Math.min(6,2*(hexN-1))*0.6;
   return{t,m:miss.length?full:assign(full),miss,score:score/4,ids:full.map(x=>x.id)};
 }
 // кого ещё можно поставить в слот
@@ -841,18 +870,27 @@ function assign(m){
     return{...x,set,why};
   });
 }
+function hexNote(s){
+  const h=s.m.filter(x=>HEX.has(x.id));
+  if(h.length>=2)return`<p class="gold"><b>Ведьмовство:</b> в отряде ${h.length} ведьмовских (${h.map(x=>C[x.id].n).join(", ")}), включён «Тайный обряд».</p>`;
+  if(h.length===1){
+    const more=[...HEX].filter(k=>own(k)&&!s.m.some(y=>y.id===k)).slice(0,2);
+    return more.length?`<p class="mute"><b>Ведьмовство:</b> здесь один ведьмовской персонаж (${C[h[0].id].n}). Второй (например ${more.map(k=>C[k].n).join(" или ")}) включил бы «Тайный обряд».</p>`:"";
+  }
+  return"";
+}
 function card(s,extra="",taken={}){
   if(s.miss.length)return`<article class="card"><h3>${s.t.name}</h3><p class="mute">Не хватает: ${s.miss.join("; ")}.</p></article>`;
   const ws=arm(s.m,taken);
-  return`<article class="card">${extra}<h3>${s.t.name}</h3><div class="team">${s.m.map(x=>av(x.id,40)).join("")}</div>${WHY[s.t.id]?`<p><b>Почему так.</b> ${WHY[s.t.id]}</p>`:""}${s.t.note?`<p class="mute">${s.t.note}</p>`:""}${dmgLine(s.t)}${s.m.map((x,i)=>{
+  return`<article class="card">${extra}<h3>${s.t.name}</h3><div class="team">${s.m.map(x=>av(x.id,40)).join("")}</div>${WHY[s.t.id]?`<p><b>Почему так.</b> ${WHY[s.t.id]}</p>`:""}${s.t.note?`<p class="mute">${s.t.note}</p>`:""}${dmgLine(s.t)}${hexNote(s)}${s.m.map((x,i)=>{
     const c=C[x.id],b=c.builds.find(b=>b.set===x.set)||c.builds[0],cur=R[x.id]?.s,q=R[x.id]?.q;
     const got=(CONS[x.id]||[]).filter(k=>cons(x.id)>=k[0]).pop();
     let tip="";
     if(x.id==="anastasya"&&hasW()&&ws[i]!=="silverdawn")tip=`Без «${WPN.silverdawn[0]}» на С0 набор «${sname("disench")}» примерно равен «${sname("epochal")}».`;
     if(x.id==="mitya"&&cons("mitya")>=1)tip="С С1 восстановление энергии почти не нужно, бери крит и МС.";
     const al=s.t.slots?alts(s.t,i,s.m.map(y=>y.id)):[];
-    return`<div class="mem">${av(x.id)}<div><b>${c.n}</b>${R[x.id]?` <span class="badge">С${cons(x.id)}</span>`:""}${got?`<br><span class="ok">С${got[0]}: ${got[2]}</span>`:""}
-    <br><span class="mute">Консты: С${cons(x.id)}${(()=>{const n=(CONS[x.id]||[]).find(k=>k[0]>cons(x.id)&&k[1]>=.5);return n?`, дальше важен С${n[0]}: ${n[2]}`:""})()}</span><br><span class="mute">${K[x.id]||""}</span>${x.sub?`<br><span class="gold">Замена вместо «${C[x.sub].n}»: ${x.role==="onanemo"&&x.id==="venti"?"тоже даёт анемо и стягивает врагов, но почти не стоит на поле, поэтому урона будет меньше":PNAME[x.role]}.</span>`:""}
+    return`<div class="mem">${av(x.id)}<div><b>${c.n}</b>${R[x.id]?` <span class="badge">С${cons(x.id)}</span>`:""}${HEX.has(x.id)?` <span class="badge">ведьмовство</span>`:""}${got?`<br><span class="ok">С${got[0]}: ${got[2]}</span>`:""}
+    <br><span class="mute">Консты: С${cons(x.id)}${(()=>{const n=(CONS[x.id]||[]).find(k=>k[0]>cons(x.id)&&k[1]>=.5);return n?`, дальше важен С${n[0]}: ${n[2]}`:""})()}</span><br><span class="mute">${K[x.id]||""}</span>${HEX.has(x.id)&&s.m.filter(y=>HEX.has(y.id)).length>=2?`<br><span class="gold">Обряд: ${HEXFX[x.id]}.</span>`:""}${x.sub?`<br><span class="gold">Замена вместо «${C[x.sub].n}»: ${x.role==="onanemo"&&x.id==="venti"?"тоже даёт анемо и стягивает врагов, но почти не стоит на поле, поэтому урона будет меньше":PNAME[x.role]}.</span>`:""}
     ${weaponBlock(x.id,ws[i])}
     <div class="gear">${setPic(x.set)}<span><span class="mute">Артефакты: </span><span class="set">${sname(x.set)}</span><br><span class="mute">${b.main} · ${b.sub}</span>${SW[x.set]?`<br><span class="mute">Зачем: ${SW[x.set]}.</span>`:""}</span></div>${x.why?`<span class="gold">${x.why}</span><br>`:""}${tip?`<span class="gold">${tip}</span><br>`:""}${cur&&cur!==x.set?`<span class="warn">Сейчас надет: ${sname(cur)}</span><br>`:""}${q===0?`<span class="warn">Отмечен как несобранный, прокачай перед боем.</span>`:""}${al.length?`<details class="pas"><summary>Кем заменить</summary>${al.map(id=>`<div class="gear">${av(id,32)}<span><b>${C[id].n}</b><br><span class="mute">${K[id]||""}</span></span></div>`).join("")}</details>`:""}</div></div>`}).join("")}${rotation(s.m,ws)}</article>`;
 }
@@ -1061,7 +1099,7 @@ function labBody(){
 let mainPick="";
 V.lab=["Конструктор",()=>`<h2>Собери свой отряд</h2><div class="slots">${pick.map((p,i)=>`<div class="card slot">${p?av(p,56):'<span class="plus" aria-hidden="true">+</span>'}<select data-slot="${i}" aria-label="Ячейка ${i+1}"><option value="">${p?"убрать":"пусто"}</option>${list.filter(c=>(own(c.id)||c.id===p)&&(c.id===p||!pick.includes(c.id))).sort((a,b)=>a.n.localeCompare(b.n,"ru")).map(c=>`<option value="${c.id}"${c.id===p?" selected":""}>${c.n}</option>`).join("")}</select>${p?`<button data-main="${p}" aria-pressed="${mainPick===p}" title="Сделать основным дд">дд</button>`:""}</div>`).join("")}</div>
   <div class="row"><button data-a="empty">Очистить ячейки</button></div>${labBody()}`];
-V.guide=["Реакции",()=>`<h2>Звёздные реакции</h2><div class="card"><h3>Звёздная сверхпроводимость</h3><p>Крио + электро, когда в отряде есть активатор: Сандроне, Одетта, крио-Путешественник, Анастасия, Митя или Даника. Создаёт Полярное поле, которое усиливает урон по врагам внутри. Может наносить критический урон.</p></div><p></p><div class="card"><h3>Звёздное рассеивание</h3><p>Крио + анемо с активатором: Сандроне, Одетта, крио-Путешественник, Анастасия или Весна. Вместо обычного распространения появляется вихрь, который растёт от повторных реакций и взрывается крио-уроном.</p></div>
+V.guide=["Реакции",()=>`<h2>Ведьмовство (Hexerei)</h2><div class="card"><p>Ведьмовские персонажи: ${[...HEX].map(k=>C[k].n).join(", ")}. Когда в отряде двое и больше, включается «Тайный обряд»: они получают дополнительные эффекты таланта и созвездий. Чтобы открыть усиление, нужно пройти квест «Уроки ведьм» для каждого персонажа.</p><p class="mute">Отряды с обрядом сайт считает сильнее и подсказывает, кого добавить. Найти их: «Отряды», затем «Для каждого персонажа».</p></div><h2>Звёздные реакции</h2><div class="card"><h3>Звёздная сверхпроводимость</h3><p>Крио + электро, когда в отряде есть активатор: Сандроне, Одетта, крио-Путешественник, Анастасия, Митя или Даника. Создаёт Полярное поле, которое усиливает урон по врагам внутри. Может наносить критический урон.</p></div><p></p><div class="card"><h3>Звёздное рассеивание</h3><p>Крио + анемо с активатором: Сандроне, Одетта, крио-Путешественник, Анастасия или Весна. Вместо обычного распространения появляется вихрь, который растёт от повторных реакций и взрывается крио-уроном.</p></div>
   <h2>Лунные реакции</h2><p>Лунный заряд (гидро + электро): Инеффа, Флинс, Коломбина. Лунная бутонизация (гидро + дендро): Лаума, Нефер, Коломбина. Лунная кристаллизация (гидро + гео): Цзы Бай, Линнея, Коломбина.</p>
   <h2>Правило артефактов</h2><p>Командные баффы одного и того же набора не складываются. Пример с Цзы Бай: «${sname("night")}» на ней и «${sname("silken")}» на поддержке дают отряду +20% урона лунных реакций, а третий носитель любого из них не добавляет ничего.</p>
   <h2>Откуда данные</h2><ul>${[["https://keqingmains.com/q/sandrone-quickguide/","Ротации: KQM, Сандроне"],["https://keqingmains.com/q/odette-quickguide/","Ротации: KQM, Одетта"],["https://keqingmains.com/q/zibai-quickguide/","Ротации: KQM, Цзы Бай"],["https://keqingmains.com/q/flins-quickguide/","Ротации: KQM, Флинс"],["https://keqingmains.com/q/vodyanitsa-quickguide/","Ротации: KQM, Водяница"],["https://keqingmains.com/q/varka-quickguide/","Ротации: KQM, Варка"],["https://keqingmains.com/q/mavuika-quickguide/","Ротации: KQM, Мавуика"],["https://keqingmains.com/q/skirk-quickguide/","Ротации: KQM, Скирк"],["https://keqingmains.com/q/neuvillette-quickguide/","Ротации: KQM, Нёвиллет"],["https://kaption.one/endgame/genshin-impact/stygian-onslaught/","Натиск: даты"],["https://gamingonphone.com/news/genshin-impact-version-7-3-leaks-list-of-upcoming-banners-endgame-updates-and-more/","Боссы Натиска (утечки)"],["https://allthings.how/genshin-impact-7-1-stygian-onslaught-best-teams-for-all-three-bosses/","Страж клинка"],["https://allthings.how/alyosha-best-build-guide-weapons-artifacts-and-teams-genshin-impact/","Алёша"],["https://keqingmains.com/q/prune-quickguide/","Прюн"],["https://gamemarket.gg/news/genshin-impact/how-to-clear-the-new-genshin-spiral-abyss-floor-12","Бездна 16 декабря: GameMarket"],["https://gamewith.net/genshin-impact/article/show/22405","Артефакты: GameWith (обновление 15 ноября)"],["https://www.icy-veins.com/genshin-impact/tier-list","Оценки силы: Icy Veins 7.3"],["https://gamewith.net/genshin-impact/article/show/22376","Оружие: GameWith"],["https://genshin-builds.com/en/character/mitya","Оружие новых персонажей: genshin-builds"],["https://www.prydwen.gg/genshin-impact/characters/sandrone","Констелляции: Prydwen"],["https://genshin-build.com/news/vesna-weapon-ranking-stat-targets","Оружие Весны"],["https://genshinteambuilder.com/blog/stellar-reactions-explained","Звёздные реакции: GenshinBuild"],["https://www.prydwen.gg/genshin-impact/characters/zibai","Цзы Бай: Prydwen"],["https://timesaver.gg/blog/genshin-illuga-build","Иллуга: TimeSaver"]].map(([u,n])=>`<li><a href="${u}" target="_blank" rel="noopener" style="color:var(--accent)">${n}</a></li>`).join("")}</ul><p class="mute">Сборки новых персонажей ещё меняются. Составы отрядов частично из гайдов, частично собраны по общим правилам. Порядок оружия составлен по гайдам и общим правилам, это не расчёт урона. Названия врагов оставлены на английском. Картинки: ресурсы игры HoYoverse из открытых проектов paimon-moe и genshin-optimizer, сайт фанатский и некоммерческий.</p>`];
